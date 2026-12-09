@@ -1,6 +1,6 @@
 {
-  "name": "NANDO Inventory Control",
-  "short_name": "NANDO",
+  "name": "Nando Opname PWA",
+  "short_name": "Nando Opname PWA",
   "description": "Cek stok gudang offline-first dengan sinkronisasi otomatis ke Google Sheet.",
   "lang": "id",
   "start_url": "./index.html",
