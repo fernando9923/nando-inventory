@@ -1,0 +1,17 @@
+{
+  "name": "NANDO Inventory Control",
+  "short_name": "NANDO",
+  "description": "Cek stok gudang offline-first dengan sinkronisasi otomatis ke Google Sheet.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#102d46",
+  "theme_color": "#102d46",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
