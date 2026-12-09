@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102d46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NANDO">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>NANDO Inventory Control</title>
+<style>
+:root{--navy:#102d46;--ink:#20364a;--muted:#637589;--line:#dce5ed;--bg:#f4f7fa;--yellow:#fde047;--green:#187344;--amber:#946009;--red:#a92838}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#e6edf3;color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:contain}
+button,input,select,textarea{font:inherit;-webkit-tap-highlight-color:transparent}
+button{color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid #4c99e8;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:23px;line-height:1.2;letter-spacing:-.5px}
+h2{font-size:19px;line-height:1.3}
+input,select,textarea{width:100%;min-width:0;min-height:46px;border:1px solid #cbd7e2;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);font-size:16px}
+input[type=checkbox]{width:19px;height:19px;min-height:0;accent-color:var(--navy);flex:0 0 auto}
+label{display:grid;gap:6px;font-size:13px;font-weight:600}
+hr{height:1px;border:0;background:var(--line);margin:2px 0}
+[hidden]{display:none!important}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);box-shadow:0 0 40px #142d4614}
+.header{padding:calc(14px + env(safe-area-inset-top)) 18px 12px;background:var(--navy);color:#fff}
+.header-row,.row{display:flex;align-items:center;gap:12px}
+.header-row{justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#ffffff1c;font-size:20px;font-weight:800}
+.brand-name{font-size:21px;font-weight:800;letter-spacing:-.6px;line-height:1}
+.subtitle{font-size:10px;letter-spacing:1.1px;color:#c4d5e4;margin-top:4px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:12px;color:#c4d5e4}
+.sync{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;border-radius:999px;padding:4px 10px;background:#ffffff1c;color:#dceafa}
+.sync.ok{background:#1f7a4d40;color:#a7f3c8}.sync.pend{background:#fde04733;color:#fde68a}.sync.warn,.sync.bad{background:#f8717140;color:#fecaca}
+.main{flex:1;padding:18px 16px 24px;display:grid;gap:14px;align-content:start}
+.footer-nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);position:sticky;bottom:0;z-index:5}
+.nav-btn{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:10px;background:transparent;color:#697c8f;font-size:11px}
+.nav-btn span:first-child{font-size:21px;line-height:1.1}
+.nav-btn.active{background:#eaf1f8;color:var(--navy);font-weight:700}
+.stack{display:grid;gap:12px}
+.between{justify-content:space-between}.grow{flex:1;min-width:0}.wrap{flex-wrap:wrap}.center{text-align:center}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.panel,.stat{min-width:0;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.stat strong{display:block;font-size:26px;line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
+.panel>strong,.grow>strong,.grow>.code,.grow>.small{display:block}
+.primary,.secondary,.ghost,.icon-btn{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:10px 14px;font-weight:650;border:1px solid transparent;text-decoration:none}
+.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.secondary{background:#fff;border-color:#c8d6e3;color:var(--navy)}
+.ghost{background:transparent;color:#315c82}
+.icon-btn{width:44px;padding:8px;flex:0 0 auto;background:#fff;border-color:var(--line);font-size:20px}
+.stack>.primary,.stack>.secondary,.panel>.primary,.panel>.secondary,.modal-body>.primary,.modal-body>.secondary{width:100%}
+.danger{color:var(--red)}.success{color:var(--green)}.amber{color:var(--amber)}.muted{color:var(--muted)}.small{font-size:12px;line-height:1.5}
+.day-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.day{min-height:56px;display:grid;place-items:center;gap:1px;padding:6px 0;background:#fff;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:11px}
+.day strong{font-size:17px;color:var(--ink)}
+.day.today{border-color:#7aa6cc}
+.day.active{background:var(--navy);border-color:var(--navy);color:#d8e5f0}.day.active strong{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--muted);font-size:12px;font-weight:600}
+.chip.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip.req{border-color:#b59a23}
+.chip:disabled{background:#eef1f4}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:650;border-radius:6px;padding:4px 7px;background:#eaf0f5;color:#4f657b}
+.badge.success{background:#e5f6eb}.badge.warn{background:#fff3d9;color:#8f5509}
+.progress{height:7px;border-radius:999px;overflow:hidden;background:#e3ebf2}
+.progress-bar{height:100%;background:#249660;transition:width .18s}
+.navy-panel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.navy-panel .progress{background:#ffffff26}.navy-panel .progress-bar{background:#4ade80}.navy-panel .small{color:#c4d5e4}
+.big{font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}.big small{font-size:14px;font-weight:500}
+.area-strip{background:#e8f0f8;border-color:#dae5ef}
+.area-strip>.secondary{width:auto;flex:0 0 auto}
+.product-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.thumb{width:48px;height:48px;border-radius:9px;object-fit:cover;background:#eaf0f5;flex:0 0 auto}
+.product-main{flex:1;min-width:0;display:grid;gap:4px;padding:0;border:0;background:transparent;text-align:left;min-height:64px}
+.code{font-size:12px;font-weight:650;color:var(--muted)}
+.desc{font-size:15px;line-height:1.35;font-weight:750;overflow-wrap:anywhere}
+.mini-map{width:78px;flex:0 0 78px;border:0;padding:3px;background:transparent}
+.mini-grid{display:grid;grid-template-columns:11px 1fr 1fr;gap:3px;align-items:center;text-align:center;font-size:10px}
+.mini-cell{height:20px;border:1px solid #bdcbd8;border-radius:3px;background:#fff}
+.mini-cell.on{background:var(--yellow);border-color:#ceb43a}.mini-cell.off{background:#d8dde3}
+.dus-line{padding:9px 12px;border-radius:10px;background:#e8f0f8;text-align:center;font-size:16px;color:var(--navy)}
+.picker .room{min-height:64px;padding:6px 4px;gap:2px}
+.picker .room strong{font-size:16px}
+.room.req:not(.on):not(.off){border-color:#b59a23;border-width:2px}
+.modal.small{max-width:310px;padding:14px}
+.modal.small .calc-grid{gap:7px}
+.modal.small .calc-grid button{min-height:44px;font-size:20px}
+.modal.small .calc-result{font-size:22px;padding:11px}
+.modal.small .modal-head h2{font-size:18px}
+.legend{display:flex;justify-content:center;gap:8px 14px;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid #c8d4df;background:#fff;margin-right:4px}
+.swatch.on{background:var(--yellow);border-color:#ceb43a}.swatch.off{background:#d8dde3}
+.warehouse{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:stretch}
+.floor{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:11px}.floor strong{font-size:20px;color:var(--ink)}
+.room{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 6px;border:1px solid #c4d2df;border-radius:11px;background:#fff;font-size:13px}
+.room strong{font-size:17px}
+.room.on{background:var(--yellow);border-color:#b59a23;color:#3a320d}
+.room.off,.room:disabled{background:#dde2e8;border-color:#c8d0d9;color:#697481;opacity:1}
+.room-bottom{text-align:center;font-size:16px;font-weight:750;padding-top:4px}
+.stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:9px;align-items:center}
+.stepper input{text-align:center;font-size:22px;font-weight:650;height:49px}
+.stepper button{min-height:46px;border:1px solid #c8d6e3;border-radius:10px;background:#fff;font-size:24px;color:var(--navy);padding:0}
+.total-block{padding:14px;border-radius:13px;background:#e8f0f8;display:grid;gap:9px}
+.total-line{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;align-items:center}
+.total-line input{font-size:27px;font-weight:750;min-height:54px;text-align:center}
+.total-line .icon-btn{background:var(--navy);border-color:var(--navy);color:#fff}
+.calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.calc-grid button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:#f1f5f9;color:var(--navy);font-size:22px;font-weight:650;padding:0}
+.calc-grid button.primary{background:var(--navy);color:#fff}
+.calc-result{background:#e8f0f8;padding:16px;border-radius:12px;text-align:right;font-size:27px;font-weight:700;overflow-wrap:anywhere}
+.modal{width:calc(100% - 20px);max-width:430px;max-height:92dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #d5e0ea;border-radius:19px;padding:18px;background:#fff;color:var(--ink);box-shadow:0 22px 90px #00182b45}
+.modal::backdrop{background:#102d4680}
+.modal-body{display:grid;gap:14px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal-head h2{font-size:21px}
+.toast{border-radius:11px;padding:12px 14px;background:#e5f6eb;color:#18663e;font-size:13px;border:1px solid #c9e7d4}
+.toast.err{background:#fdecee;color:var(--red);border-color:#f4c7cd}
+.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.split strong{display:block;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}
+.detail-body{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:8px}
+summary{cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.install{font-size:12px}
+@media(max-width:380px){.main{padding:14px 12px 20px}.mini-map{width:68px;flex-basis:68px}.big{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="header">
+    <div class="header-row">
+      <div class="brand"><div class="brand-mark" aria-hidden="true">N</div><div><div class="brand-name">NANDO.</div><div class="subtitle">INVENTORY CONTROL</div></div></div>
+      <span id="sync" class="sync ok">✓ Tersinkron</span>
+    </div>
+    <div class="meta"><span id="who"></span><span id="when"></span></div>
+  </header>
+  <main class="main" id="main"></main>
+  <nav class="footer-nav" id="nav" aria-label="Navigasi utama" hidden></nav>
+</div>
+<dialog class="modal" id="modal"><div class="modal-body" id="modal-body"></div></dialog>
+<dialog class="modal small" id="calc-modal" aria-label="Kalkulator"><div class="modal-body" id="calc-body"></div></dialog>
+<noscript><p style="text-align:center">Aktifkan JavaScript untuk menjalankan aplikasi ini.</p></noscript>
+<script src="config.js"></script>
+<script>
+'use strict';
+/* =================== Util =================== */
+const CFG = window.NANDO_CONFIG || {};
+const APP_VERSION = '5';
+const AREAS = ['3-7', '3-8', '2-8', '1-7', '1-8'];
+const DAYN = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const $ = (s) => document.querySelector(s);
+const h = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v) => Number(v).toLocaleString('id-ID');
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+const areaName = (a) => `LT ${a[0]} · No. ${a[2]}`;
+const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Jakarta' }).format(new Date());
+const addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const dow = (iso) => new Date(iso + 'T00:00:00Z').getUTCDay();
+const monday = (iso) => addDays(iso, -((dow(iso) + 6) % 7));
+const dShort = (iso) => `${+iso.slice(8)} ${MON[+iso.slice(5, 7) - 1]}`;
+const dLong = (iso) => `${dShort(iso)} ${iso.slice(0, 4)}`;
+const clock = (ts) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+const thumb = (u) => (u && /googleusercontent\.com\/d\//.test(u) && !/=s\d+/.test(u) ? u + '=s120' : u);
+
+/* =================== Penyimpanan lokal (IndexedDB) =================== */
+const kv = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const q = indexedDB.open('nando', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('kv');
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => rej(q.error);
+  }));
+  return {
+    async get(k) { const d = await open(); return new Promise((res, rej) => { const t = d.transaction('kv').objectStore('kv').get(k); t.onsuccess = () => res(t.result); t.onerror = () => rej(t.error); }); },
+    async set(k, v) { const d = await open(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+  };
+})();
+
+/* =================== Logika hitung (dus / eceran / total / kalkulator) =================== */
+function countLogic() {
+  function parse(v) { if (v === '') return null; if (typeof v !== 'string' || !/^\d+$/.test(v)) return NaN; const n = Number(v); return Number.isSafeInteger(n) ? n : NaN; }
+  function pk(v) { const n = typeof v === 'number' ? v : parse(v); return Number.isSafeInteger(n) && n > 0 ? n : NaN; }
+  function fromTotal(total, pack) {
+    if (total === '') return { valid: false, dus: '', pcs: '', total: '', error: '' };
+    const n = parse(total), s = pk(pack);
+    if (!Number.isFinite(n)) return { valid: false, dus: '', pcs: '', total: String(total), error: 'Masukkan bilangan bulat 0 atau lebih.' };
+    if (!Number.isFinite(s)) return { valid: false, dus: '', pcs: '', total: String(total), error: 'Qty per dus di master tidak valid.' };
+    return { valid: true, dus: String(Math.floor(n / s)), pcs: String(n % s), total: String(n), error: '' };
+  }
+  function fromParts(dus, pcs, pack) {
+    if (dus === '' && pcs === '') return { valid: false, dus: '', pcs: '', total: '', error: '' };
+    const b = parse(dus), l = parse(pcs), s = pk(pack);
+    const keep = { valid: false, dus, pcs, total: '' };
+    if ((b !== null && !Number.isFinite(b)) || (l !== null && !Number.isFinite(l))) return { ...keep, error: 'Dus dan eceran harus bilangan bulat 0 atau lebih.' };
+    if (!Number.isFinite(s)) return { ...keep, error: 'Qty per dus di master tidak valid.' };
+    const n = (b || 0) * s + (l || 0);
+    if (!Number.isSafeInteger(n)) return { ...keep, error: 'Total terlalu besar.' };
+    return { valid: true, dus, pcs, total: String(n), error: '' };
+  }
+  function calc(expr) {
+    if (typeof expr !== 'string' || expr.length > 1000) return NaN;
+    const src = expr.replace(/\u00d7/g, '*').replace(/\u00f7/g, '/').replace(/\u2212/g, '-');
+    let pos = 0, depth = 0;
+    const skip = () => { while (pos < src.length && /\s/.test(src[pos])) pos++; };
+    const number = () => { skip(); const m = src.slice(pos).match(/^(?:\d+(?:\.\d*)?|\.\d+)/); if (!m) throw 0; pos += m[0].length; return Number(m[0]); };
+    function atom() {
+      skip(); if (++depth > 64) throw 0; let v;
+      if (src[pos] === '+' || src[pos] === '-') { const sg = src[pos++] === '-' ? -1 : 1; v = sg * atom(); }
+      else if (src[pos] === '(') { pos++; v = add(); skip(); if (src[pos++] !== ')') throw 0; }
+      else v = number();
+      depth--; return v;
+    }
+    function mul() { let v = atom(); skip(); while (src[pos] === '*' || src[pos] === '/') { const op = src[pos++], x = atom(); if (op === '/' && x === 0) throw 0; v = op === '*' ? v * x : v / x; skip(); } return v; }
+    function add() { let v = mul(); skip(); while (src[pos] === '+' || src[pos] === '-') { const op = src[pos++], x = mul(); v = op === '+' ? v + x : v - x; skip(); } return v; }
+    try { const v = add(); skip(); return pos === src.length && Number.isFinite(v) ? v : NaN; } catch { return NaN; }
+  }
+  return { parse, fromTotal, fromParts, calc };
+}
+const logic = countLogic();
+
+/* =================== State =================== */
+const blank = () => ({
+  auth: null, master: [], catCfg: {}, lokasi: {}, jadwal: {}, users: [], records: {}, stock: {},
+  status: { submitted: {}, rechecks: {}, approved: {}, reports: {} }, outbox: [], lastSync: 0, template: {}, catCicil: {}
+});
+let S = blank();
+let byId = new Map();
+let cats = [];
+const ui = { drafts: {}, schedTab: 'week', wday: 1, page: 'home', mode: 'item', date: today(), area: '1-8', q: '', filter: 'all', limit: 40, all: false, toast: '', toastErr: false, modal: null, id: null, count: null, mapDraft: [], mapNext: null, calc: '', calcFresh: true, report: 'all', bad: false, install: null };
+
+function rebuild() {
+  byId = new Map(S.master.map((p) => [p.id, p]));
+  cats = [...new Set(S.master.map((p) => p.cat))].sort();
+}
+const store = {
+  ok: true, // true = IndexedDB/localStorage aktif, 'session' = hanya tab ini, false = tidak ada penyimpanan
+  async save(obj) {
+    try { await kv.set('state', obj); this.ok = true; return; } catch (e) { /* coba cadangan */ }
+    try { localStorage.setItem('nando_state', JSON.stringify(obj)); this.ok = true; return; } catch (e) { /* lanjut */ }
+    try { sessionStorage.setItem('nando_state', JSON.stringify(obj)); this.ok = 'session'; } catch (e) { this.ok = false; }
+  },
+  async load() {
+    try { const v = await kv.get('state'); if (v) return v; } catch (e) { /* lanjut */ }
+    for (const get of [() => localStorage, () => sessionStorage]) {
+      try { const raw = get().getItem('nando_state'); if (raw) return JSON.parse(raw); } catch (e) { /* lanjut */ }
+    }
+    return null;
+  },
+  async probe() {
+    try { await kv.set('probe', 1); if (await kv.get('probe') === 1) { this.ok = true; return; } } catch (e) { /* coba cadangan */ }
+    try { localStorage.setItem('nando_probe', '1'); this.ok = true; return; } catch (e) { /* lanjut */ }
+    try { sessionStorage.setItem('nando_probe', '1'); this.ok = 'session'; } catch (e) { this.ok = false; }
+  }
+};
+let saveTimer = 0;
+function persist(now) {
+  clearTimeout(saveTimer);
+  const run = () => { store.save({ v: 1, s: S }).then(setBadge); };
+  if (now) run(); else saveTimer = setTimeout(run, 200);
+}
+
+/* =================== Selektor =================== */
+const me = () => S.auth && S.auth.user;
+const isAdmin = () => !!S.auth && S.auth.role === 'monitor';
+const P = (id) => byId.get(id);
+const cfgAll = (cat) => !!S.catCfg[cat];
+const tkey = (d) => String(dow(d) || 7);
+const isOverride = (u, d) => !!(S.jadwal[d] && S.jadwal[d][u]);
+const catsOf = (u = me(), d = ui.date) => {
+  const o = S.jadwal[d] && S.jadwal[d][u];
+  if (o) return o; // jadwal khusus tanggal ([] = libur)
+  return (S.template[tkey(d)] && S.template[tkey(d)][u]) || [];
+};
+const cicil = (cat) => !!S.catCicil[cat];
+// Tugas tertinggal: hari terjadwal yang dilewati sejak pengiriman terakhir dikerjakan hari ini (hanya untuk "hari ini").
+function backlogDays(u = me(), d = ui.date) {
+  if (d !== today() || locked(u, d)) return [];
+  let last = null;
+  for (let x = addDays(d, -14); x < d; x = addDays(x, 1)) if (locked(u, x)) last = x;
+  if (!last) return [];
+  const out = [];
+  for (let x = addDays(last, 1); x < d; x = addDays(x, 1)) { const c = catsOf(u, x); if (c.length) out.push({ d: x, cats: c }); }
+  return out;
+}
+const workCats = (u = me(), d = ui.date) => { const set = new Set(catsOf(u, d)); backlogDays(u, d).forEach((b) => b.cats.forEach((c) => set.add(c))); return [...set]; };
+const tasks = (u = me(), d = ui.date) => { const c = workCats(u, d); return c.length ? S.master.filter((p) => c.includes(p.cat)) : []; };
+const locs = (id) => S.lokasi[id] || [];
+const rec = (id, a, u = me(), d = ui.date) => S.records[`${d}|${u}|${id}|${a}`];
+const locked = (u = me(), d = ui.date) => !!S.status.submitted[`${d}|${u}`];
+const checked = (id, a, u = me(), d = ui.date) => { const r = rec(id, a, u, d), rc = S.status.rechecks[`${d}|${u}`]; return !!r && (!rc || r.ts > rc); };
+// ----- Kerja sama checker: satu kategori boleh dipegang beberapa checker; hasil dihitung sebagai tim -----
+const usersAll = () => (isAdmin() || S.users.includes(me()) ? S.users : [...S.users, me()]);
+const reqTeam = (p, d = ui.date) => (cfgAll(p.cat) ? AREAS : AREAS.filter((a) => locs(p.id).includes(a) || usersAll().some((v) => rec(p.id, a, v, d))));
+const required = (p, u, d = ui.date) => reqTeam(p, d);
+const teamRec = (id, a, d = ui.date) => {
+  let best = null;
+  usersAll().forEach((v) => { if (checked(id, a, v, d)) { const r = rec(id, a, v, d); if (!best || r.ts > best.ts) best = { ...r, user: v }; } });
+  return best;
+};
+const teamChecked = (id, a, d = ui.date) => !!teamRec(id, a, d);
+const teamComplete = (p, d = ui.date) => { const t = reqTeam(p, d); return t.length > 0 && t.every((a) => teamChecked(p.id, a, d)); };
+const teamSum = (id, d = ui.date) => AREAS.reduce((sum, a) => { const r = teamRec(id, a, d); return sum + (r && r.total != null ? r.total : 0); }, 0);
+const whoDid = (id, d = ui.date) => [...new Set(usersAll().filter((v) => v !== me() && AREAS.some((a) => rec(id, a, v, d))))];
+const completeRaw = (p, u = me(), d = ui.date) => teamComplete(p, d);
+const countedOn = (id, u = me(), d = ui.date) => AREAS.some((a) => rec(id, a, u, d));
+// Kategori "cicil": item yang sudah selesai & terkirim pada hari lain di minggu yang sama tidak perlu dihitung lagi.
+const doneEarlier = (p, u = me(), d = ui.date) => {
+  if (!cicil(p.cat)) return false;
+  for (let x = monday(d); x < d; x = addDays(x, 1)) {
+    const t = reqTeam(p, x);
+    if (t.length && t.every((a) => usersAll().some((v) => checked(p.id, a, v, x) && locked(v, x)))) return x;
+  }
+  return false;
+};
+const complete = (p, u = me(), d = ui.date) => completeRaw(p, u, d) || !!doneEarlier(p, u, d);
+// Target harian kategori cicil: sisa item minggu ini dibagi sisa hari terjadwal (termasuk hari ini). Item mana saja boleh dipilih.
+const otherPending = (cat, u = me(), d = ui.date) => usersAll().some((v) => v !== u && workCats(v, d).includes(cat) && !locked(v, d));
+function cicilInfo(cat, u = me(), d = ui.date) {
+  const items = S.master.filter((p) => p.cat === cat);
+  const pending = items.filter((p) => !doneEarlier(p, u, d)).length;
+  let slots = 0; // jumlah giliran checker yang tersisa minggu ini (hari ini + hari berikutnya)
+  for (let x = d, end = addDays(monday(d), 6); x <= end; x = addDays(x, 1)) usersAll().forEach((v) => { if ((x === d ? workCats(v, d) : catsOf(v, x)).includes(cat)) slots++; });
+  slots = Math.max(1, slots);
+  const mine = items.filter((p) => countedOn(p.id, u, d) && teamComplete(p, d)).length;
+  const teamGot = items.filter((p) => teamComplete(p, d)).length;
+  const target = Math.max(0, Math.min(Math.ceil(pending / slots), pending - (teamGot - mine)));
+  return { total: items.length, pending, daysLeft: slots, target, got: mine };
+}
+function submitState(u = me(), d = ui.date) {
+  let today = 0, partial = 0, missing = 0, short = 0;
+  tasks(u, d).forEach((p) => {
+    const mine = countedOn(p.id, u, d), tc = teamComplete(p, d), more = otherPending(p.cat, u, d);
+    if (mine && (tc || more)) today++; // sisanya akan diselesaikan checker lain
+    else if (mine) partial++;
+    else if (!tc && !cicil(p.cat) && !more) missing++; // kategori non-cicil wajib lengkap oleh tim
+  });
+  workCats(u, d).filter(cicil).forEach((c) => { const i = cicilInfo(c, u, d); if (i.got < i.target) short += i.target - i.got; });
+  return { today, partial, missing, short, ok: today > 0 && !partial && !missing && !short };
+}
+const sumFor = (id, u, d) => AREAS.reduce((s, a) => s + (checked(id, a, u, d) ? rec(id, a, u, d).total : 0), 0);
+const stockOf = (id) => (S.stock[id] != null ? S.stock[id] : (P(id) && P(id).stock) || 0);
+const doneCount = (u, d) => tasks(u, d).filter((p) => complete(p, u, d)).length;
+const canMap = (id) => isAdmin() || (!locked() && tasks().some((p) => p.id === id));
+
+/* =================== Operasi + sinkronisasi di background =================== */
+function applyOp(o) {
+  const st = S.status;
+  if (o.type === 'count') S.records[`${o.date}|${o.user}|${o.item}|${o.area}`] = { dus: o.dus, pcs: o.pcs, total: o.total, note: o.note || '', ts: o.ts };
+  else if (o.type === 'submit') { st.submitted[`${o.date}|${o.user}`] = o.ts; delete st.rechecks[`${o.date}|${o.user}`]; }
+  else if (o.type === 'map') S.lokasi[o.item] = o.areas;
+  else if (o.type === 'sched') { if (!S.jadwal[o.date]) S.jadwal[o.date] = {}; S.jadwal[o.date][o.user] = o.cats; }
+  else if (o.type === 'schedreset') { if (S.jadwal[o.date]) delete S.jadwal[o.date][o.user]; }
+  else if (o.type === 'tmpl') { if (!S.template[o.dow]) S.template[o.dow] = {}; S.template[o.dow][o.user] = o.cats; }
+  else if (o.type === 'catcfg') { S.catCfg[o.cat] = o.all; S.catCicil[o.cat] = !!o.cicil; }
+  else if (o.type === 'approve') st.approved[`${o.date}|${o.user}|${o.item}`] = 1;
+  else if (o.type === 'recheck') {
+    const k = `${o.date}|${o.user}`;
+    delete st.submitted[k]; st.rechecks[k] = o.ts;
+    Object.keys(st.approved).forEach((a) => { if (a.startsWith(k + '|')) delete st.approved[a]; });
+  }
+}
+function enqueue(o) {
+  o.id = uid(); o.ts = Date.now();
+  applyOp(o);
+  S.outbox.push(o);
+  persist(true); // langsung ke IndexedDB, tanpa jeda
+  setBadge();
+  kick();
+}
+let kickTimer = 0, busy = false, backoff = 0, retryTimer = 0;
+function kick() { clearTimeout(kickTimer); kickTimer = setTimeout(cycle, 250); }
+
+async function api(body, ms = 120000) {
+  if (!CFG.API_URL || /PASTE_/.test(CFG.API_URL)) throw new Error('API_URL belum diisi di config.js');
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(CFG.API_URL, { method: 'POST', body: JSON.stringify(body), redirect: 'follow', signal: ctl.signal });
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+
+function mergeState(st) {
+  S.template = st.template || {}; S.catCicil = st.catCicil || {};
+  S.lokasi = st.lokasi || {}; S.catCfg = st.catCfg || {}; S.jadwal = st.jadwal || {}; S.users = st.users || [];
+  S.status = st.status || blank().status;
+  if (st.stock) S.stock = { ...S.stock, ...st.stock };
+  const recs = {};
+  (st.records || []).forEach((r) => { recs[`${r[0]}|${r[1]}|${r[2]}|${r[3]}`] = { dus: r[4], pcs: r[5], total: r[6], note: r[7], ts: r[8] }; });
+  S.records = recs;
+  S.outbox.forEach(applyOp); // data lokal yang belum terkirim tidak boleh tertimpa
+}
+
+async function cycle() {
+  if (busy || !S.auth) return;
+  clearTimeout(retryTimer);
+  busy = true; setBadge();
+  try {
+    const batch = S.outbox.slice(0, 40);
+    const res = await api({ action: batch.length ? 'sync' : 'state', user: S.auth.user, pin: S.auth.pin, ops: batch });
+    if (!res.ok) {
+      if (res.error === 'auth') { ui.bad = true; return; }
+      throw new Error(res.error || 'gagal');
+    }
+    ui.bad = false; ui.err = '';
+    if (batch.length) { const done = new Set(res.done || []); S.outbox = S.outbox.filter((o) => !done.has(o.id)); }
+    mergeState(res.state);
+    S.lastSync = Date.now(); backoff = 0;
+    persist();
+    softRender();
+    if (S.outbox.length) setTimeout(cycle, 50);
+  } catch (e) {
+    ui.err = String((e && e.message) || e);
+    backoff = Math.min(60000, (backoff || 2000) * 2);
+    retryTimer = setTimeout(cycle, backoff);
+  } finally { busy = false; setBadge(); }
+}
+
+function setBadge() {
+  const el = $('#sync'); if (!el) return;
+  const n = S.outbox.length; let t, c;
+  if (ui.bad) { t = '⚠ Login ulang'; c = 'bad'; }
+  else if (!navigator.onLine) { t = n ? `⚠ Offline · ${n} menunggu` : '⚠ Offline'; c = 'warn'; }
+  else if (n) { t = `☁ ${n} menunggu kirim`; c = 'pend'; }
+  else { t = '✓ Tersinkron'; c = 'ok'; }
+  el.textContent = t; el.className = 'sync ' + c;
+  let w = $('#store-warn');
+  if (store.ok !== true && S.auth) {
+    if (!w) { w = document.createElement('div'); w.id = 'store-warn'; w.className = 'toast err'; w.style.margin = '12px 16px 0'; $('#main').before(w); }
+    w.textContent = store.ok === 'session' ? '⚠ Penyimpanan HP dibatasi: data hanya bertahan selama tab ini terbuka. Buka lewat alamat HTTPS aplikasi atau instal ke layar utama.' : '⚠ Penyimpanan HP diblokir: refresh akan menghapus data yang belum terkirim. Buka lewat alamat HTTPS aplikasi (bukan pratinjau) atau instal ke layar utama.';
+  } else if (w) w.remove();
+}
+function softRender() {
+  const d = $('#modal');
+  if (d.open) return;
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  render();
+}
+
+async function loadMaster() {
+  try {
+    const r = await api({ action: 'master', user: S.auth.user, pin: S.auth.pin });
+    if (r.ok) { S.master = r.items; rebuild(); persist(); softRender(); }
+  } catch (e) { /* tetap pakai master lokal */ }
+}
+
+/* =================== Komponen tampilan =================== */
+function head(title, back, sub) {
+  return `<div class="row"><button type="button" class="icon-btn" data-a="go" data-p="${back}" aria-label="Kembali">←</button><div class="grow"><h1>${title}</h1>${sub ? `<p class="muted small">${sub}</p>` : ''}</div></div>`;
+}
+function week() {
+  const m = monday(ui.date), cells = Array.from({ length: 7 }, (_, i) => addDays(m, i)), t = today();
+  return `<div class="row between"><button type="button" class="icon-btn" data-a="wk" data-n="-7" aria-label="Minggu sebelumnya">‹</button><strong class="small">${dShort(cells[0])} – ${dLong(cells[6])}</strong><button type="button" class="icon-btn" data-a="wk" data-n="7" aria-label="Minggu berikutnya">›</button></div>
+  <div class="day-strip" role="group" aria-label="Pilih tanggal">${cells.map((d) => `<button type="button" class="day ${d === ui.date ? 'active' : ''} ${d === t ? 'today' : ''}" data-a="day" data-d="${d}" aria-pressed="${d === ui.date}"><span>${DAYN[dow(d)]}</span><strong>${+d.slice(8)}</strong></button>`).join('')}</div>`;
+}
+function progress(v, max) {
+  return `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${max || 1}" aria-valuenow="${v}"><div class="progress-bar" style="width:${max ? (v / max) * 100 : 0}%"></div></div>`;
+}
+function mini(id, interactive = true) {
+  const l = locs(id);
+  const cells = [3, 2, 1].map((f) => `<span class="muted">${f}</span>${[7, 8].map((n) => `<span class="mini-cell ${f === 2 && n === 7 ? 'off' : l.includes(`${f}-${n}`) ? 'on' : ''}"></span>`).join('')}`).join('') + '<span></span><strong>7</strong><strong>8</strong>';
+  const label = l.length ? l.map(areaName).join(', ') : 'Lokasi belum diketahui';
+  return interactive
+    ? `<button type="button" class="mini-map" data-a="mapping" data-id="${h(id)}" aria-label="${canMap(id) ? 'Edit' : 'Lihat'} lokasi: ${h(label)}"><span class="mini-grid">${cells}</span></button>`
+    : `<div class="mini-map" role="img" aria-label="${h(label)}"><div class="mini-grid">${cells}</div></div>`;
+}
+function warehouse(mapping) {
+  return `<div class="warehouse">${[3, 2, 1].map((f) => `<div class="floor"><span class="small muted">LT</span><strong>${f}</strong></div>${[7, 8].map((n) => {
+    const a = `${f}-${n}`, off = a === '2-7', on = mapping ? ui.mapDraft.includes(a) : ui.area === a;
+    const sub = off ? 'Bukan gudang' : mapping ? (on ? 'Dipilih' : 'Pilih lokasi') : (on ? 'Area aktif' : tasks().filter((p) => cfgAll(p.cat) || locs(p.id).includes(a)).length + ' item');
+    return `<button type="button" class="room ${off ? 'off' : on ? 'on' : ''}" data-a="${mapping ? 'toggle-map' : 'pick-area'}" data-area="${a}" ${off ? 'disabled' : ''} ${mapping ? `aria-pressed="${on}"` : ''}><strong>${off ? '▧' : on ? '✓' : '□'}</strong><span>LT ${f} · No. ${n}</span><small>${sub}</small></button>`;
+  }).join('')}`).join('')}<span></span><div class="room-bottom">No. 7</div><div class="room-bottom">No. 8</div></div>`;
+}
+const legend = '<div class="legend"><span><i class="swatch on"></i>Lokasi barang</span><span><i class="swatch"></i>Belum dipetakan</span><span><i class="swatch off"></i>Non-gudang</span></div>';
+
+/* =================== Halaman =================== */
+function loginView() {
+  return `<form class="panel stack" id="login" autocomplete="on"><h1>Masuk</h1><p class="muted small">Gunakan nama dan PIN dari admin.</p>
+  <label>Nama<input id="lg-user" name="username" autocomplete="username" autocapitalize="words" required></label>
+  <label>PIN<input id="lg-pin" name="password" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+  <p class="small danger" id="lg-err" role="alert"></p><button class="primary" type="submit" id="lg-btn">Masuk</button><p class="small muted center">NANDO v${APP_VERSION}</p></form>`;
+}
+
+function checkerHome() {
+  const t = tasks(), done = t.filter((p) => complete(p)).length, c = workCats();
+  const noLoc = t.filter((p) => !locs(p.id).length && !cfgAll(p.cat)).length;
+  const rc = S.status.rechecks[`${ui.date}|${me()}`];
+  return `<div><p class="muted small">${dLong(ui.date)}</p><h1>Halo, ${h(me())}!</h1></div>${week()}
+  <div class="panel navy-panel stack"><span class="small">Progress pengecekan</span><div class="row between"><strong class="big">${done}/${t.length} <small>item</small></strong><strong>${t.length ? Math.round((done / t.length) * 100) : 0}%</strong></div>${progress(done, t.length)}
+  <span class="small">${rc ? 'Hitung ulang diminta admin' : locked() ? 'Hasil sudah dikirim' : 'Stok komputer disembunyikan'} · Hari ini: ${submitState().today} item</span></div>
+  <div class="panel stack"><div><span class="muted small">Tugas ${DAYN[dow(ui.date)]}, ${dLong(ui.date)}</span><h2>${c.length ? h(c.join(', ')) : 'Tidak ada tugas'}</h2>
+  <p class="small muted">${t.length} item dijadwalkan${t.some((p) => cfgAll(p.cat)) ? ' · kategori ini wajib dicek di semua 5 area' : ''}${t.some((p) => cicil(p.cat)) ? ' · kategori cicil: pilih item bebas' : ''}</p>${c.filter(cicil).map((k) => { const i = cicilInfo(k); return `<p class="small"><b>${h(k)}</b>: target hari ini <b>${i.got}/${i.target}</b> item <span class="muted">(sisa minggu ini ${i.pending} dari ${i.total} item, ${i.daysLeft}× jadwal tersisa)</span></p>`; }).join('')}</div>
+  ${backlogDays().length ? `<p class="small amber">Termasuk tugas tertinggal: ${backlogDays().map((b) => `${DAYN[dow(b.d)]} ${dShort(b.d)} (${h(b.cats.join(', '))})`).join('; ')}</p>` : ''}
+  <button type="button" class="primary" data-a="start" data-m="item" ${t.length ? '' : 'disabled'}>Cek berdasarkan item</button>
+  <button type="button" class="secondary" data-a="start" data-m="location" ${t.length ? '' : 'disabled'}>Cek berdasarkan lokasi</button></div>
+  ${noLoc ? `<button type="button" class="panel stack" data-a="unknown" style="text-align:left;background:#fff3d9;border-color:transparent"><strong class="amber">${noLoc} item belum ada lokasi</strong><span class="small">Lengkapi denah lokasi penyimpanan.</span></button>` : ''}
+  <button type="button" class="secondary" data-a="go" data-p="review" ${t.length ? '' : 'disabled'}>${locked() ? 'Lihat hasil terkirim' : 'Review & kirim hasil'}</button>
+  <p class="muted small center">Blind stock opname · data disimpan di HP dan dikirim otomatis di background</p>`;
+}
+
+function adminHome() {
+  const d = ui.date;
+  const rows = S.users.map((u) => {
+    const t = tasks(u, d);
+    return { u, cats: workCats(u, d), n: t.length, done: t.filter((p) => complete(p, u, d)).length, sub: locked(u, d), rc: !!S.status.rechecks[`${d}|${u}`], started: t.some((p) => AREAS.some((a) => rec(p.id, a, u, d))) };
+  });
+  const act = rows.filter((r) => r.n);
+  const subs = act.filter((r) => r.sub).length;
+  const rep = S.status.reports[d];
+  let repTxt;
+  if (rep && rep.ok) repTxt = `<span class="success">Laporan terkirim ke Telegram ${clock(rep.ts)}</span> · ${h(rep.info)}`;
+  else if (rep && !rep.ok) repTxt = `<span class="danger">Laporan gagal: ${h(rep.info)}</span>`;
+  else if (act.length && subs === act.length) repTxt = 'Semua checker selesai, laporan sedang dibuat…';
+  else repTxt = `Laporan otomatis dikirim setelah semua checker selesai (${subs}/${act.length}).`;
+  const status = (r) => !r.n ? 'Tidak ada tugas' : r.sub ? '✓ Selesai, hasil terkirim' : r.rc ? 'Menunggu hitung ulang' : r.started ? 'Sedang mengecek' : 'Belum mulai';
+  return `<div><p class="muted small">${dLong(d)}</p><h1>Monitoring</h1></div>${week()}
+  <div class="grid-2"><div class="stat"><span class="muted small">Checker selesai</span><strong>${subs}/${act.length}</strong></div><div class="stat"><span class="muted small">Item selesai</span><strong>${act.reduce((s, r) => s + r.done, 0)}/${act.reduce((s, r) => s + r.n, 0)}</strong></div></div>
+  <div class="panel stack"><strong>Laporan PDF Telegram</strong><span class="small muted">${repTxt}</span><button type="button" class="secondary" data-a="sendreport" ${act.some((r) => r.started || r.sub) ? '' : 'disabled'}>Kirim laporan sekarang</button></div>
+  ${rows.map((r) => `<div class="panel stack"><div class="row"><div class="grow"><strong>${h(r.u)}</strong><span class="muted small">${r.cats.length ? h(r.cats.join(', ')) : 'Tidak ada tugas'}</span></div><strong>${r.done}/${r.n}</strong></div>${progress(r.done, r.n)}<span class="small ${r.sub ? 'success' : 'muted'}">${status(r)}</span></div>`).join('') || `<div class="panel center muted">Belum ada checker di tab USER.${ui.err ? ' <span class="danger">Server: ' + h(ui.err) + '</span>' : ''}</div>`}
+  <button type="button" class="primary" data-a="go" data-p="verify">Verifikasi & selisih</button>
+  <button type="button" class="secondary" data-a="go" data-p="schedule">Atur jadwal checker</button>`;
+}
+
+function filtered(master) {
+  const base = master ? S.master : tasks(), q = ui.q.trim().toLowerCase();
+  return base.filter((p) => {
+    if (q && !`${p.id} ${p.desc}`.toLowerCase().includes(q)) return false;
+    if (master) return true;
+    if (ui.mode === 'location' && !ui.all && doneEarlier(p) && !rec(p.id, ui.area)) return false;
+    if (ui.mode === 'location' && !ui.all && !(cfgAll(p.cat) || !locs(p.id).length || locs(p.id).includes(ui.area) || teamChecked(p.id, ui.area))) return false;
+    if (ui.filter === 'all') return true;
+    if (ui.filter === 'unknown') return !locs(p.id).length;
+    const dn = ui.mode === 'item' ? complete(p) : teamChecked(p.id, ui.area);
+    return (ui.filter === 'done') === dn;
+  });
+}
+function listHTML(master) {
+  const all = filtered(master), shown = all.slice(0, ui.limit);
+  const rows = shown.map((p) => {
+    const r = rec(p.id, ui.area), t = required(p), ok = checked(p.id, ui.area);
+    const anyOk = AREAS.some((a) => checked(p.id, a)), needRe = !anyOk && AREAS.some((a) => rec(p.id, a)), others = whoDid(p.id), tcm = teamComplete(p);
+    const img = p.img ? `<img class="thumb" loading="lazy" decoding="async" alt="" src="${h(thumb(p.img))}">` : '';
+    return `<article class="product-row">${img}<button type="button" class="product-main" data-a="${master ? 'mapping' : 'open-item'}" data-id="${h(p.id)}"><span class="code">${h(p.id)}${master ? ' · ' + h(p.cat) : ''}</span><strong class="desc">${h(p.desc)}</strong>
+    <span class="small">Qty per dus: <b>${p.pack} PCS</b>${master && isAdmin() ? ` · Komputer: <b>${num(stockOf(p.id))}</b>` : ''}</span>
+    ${!locs(p.id).length && !cfgAll(p.cat) ? '<span class="small amber">Belum ada lokasi</span>' : ''}
+    ${!master && anyOk ? `<span class="small success">Stok fisik dihitung: <b>${num(sumFor(p.id, me(), ui.date))} PCS</b> <span class="muted">(total semua area)</span></span>` : ''}
+    ${!master && others.length ? `<span class="small ${tcm ? 'success' : 'amber'}">${anyOk ? 'Area lain dicek oleh' : tcm ? 'Sudah dicek oleh' : 'Sebagian dicek oleh'} ${h(others.join(', '))}</span>` : ''}
+    ${!master && needRe ? '<span class="small amber">Perlu hitung ulang (diminta admin)</span>' : ''}
+    ${!master && ui.mode === 'location' && r && ok ? `<span class="small muted">Area ${areaName(ui.area)}: ${num(r.total)} PCS</span>` : ''}
+    ${!master && !anyOk && !needRe && doneEarlier(p) ? `<span class="small success">Selesai minggu ini (${dShort(doneEarlier(p))}): ${num(sumFor(p.id, me(), doneEarlier(p)))} PCS</span>` : ''}
+    ${!master && ui.mode === 'item' ? `<span class="muted small">${t.filter((a) => teamChecked(p.id, a)).length}/${t.length || '—'} lokasi diperiksa</span>` : ''}</button>${mini(p.id)}</article>`;
+  }).join('');
+  return (rows || '<div class="panel center muted">Tidak ada item pada filter ini.</div>') + (all.length > shown.length ? `<button type="button" class="secondary" data-a="more">Tampilkan lebih banyak (${all.length - shown.length})</button>` : '');
+}
+function catalog(master) {
+  const c = catsOf();
+  const top = head(master ? 'Master item & lokasi' : ui.mode === 'item' ? 'Cek berdasarkan item' : 'Cek berdasarkan lokasi', master ? 'home' : ui.mode === 'location' ? 'map' : 'home', master ? `${S.master.length} item` : h(c.join(', ') || 'Tidak ada tugas'));
+  const areaStrip = master || ui.mode !== 'location' ? '' : `<div class="panel area-strip row"><div class="grow"><span class="small muted">Lokasi aktif</span><strong>${areaName(ui.area)}</strong></div><button type="button" class="secondary" data-a="change-area">Ganti</button></div>`;
+  const filters = master ? '' : `<div class="chips" role="group" aria-label="Filter">${[['all', 'Semua'], ['pending', 'Belum'], ['done', 'Selesai'], ['unknown', 'Tanpa lokasi']].map(([v, t]) => `<button type="button" class="chip ${ui.filter === v ? 'active' : ''}" data-a="filter" data-v="${v}">${t}</button>`).join('')}</div>${ui.mode === 'location' ? `<label class="row small"><input id="all-areas" type="checkbox" ${ui.all ? 'checked' : ''}> Tampilkan item dari semua area</label>` : ''}`;
+  return `${top}${areaStrip}<label><span class="sr-only">Cari item</span><input id="search" type="search" value="${h(ui.q)}" placeholder="Cari kode atau deskripsi item…" autocomplete="off"></label>${filters}<div class="stack" id="list">${listHTML(master)}</div>${legend}
+  ${master ? '' : `${ui.mode === 'location' ? '<button type="button" class="primary" data-a="go" data-p="map">Kembali ke denah gudang</button>' : ''}<button type="button" class="secondary" data-a="go" data-p="review">Review & kirim hasil</button>`}`;
+}
+function mapPage() {
+  return `${head('Pilih area gudang', 'home')}<p class="muted">Pilih satu area, lalu hitung semua item di area tersebut.</p><div class="panel stack">${warehouse(false)}<p class="center small muted">DEPAN RUKO</p></div><p class="muted small">LT 2 No. 7 non-gudang dan tidak dapat dipilih.</p>`;
+}
+function review() {
+  const t = tasks(), st = submitState(), n = S.outbox.length, u = me(), d = ui.date;
+  const item = (p) => {
+    const tg = required(p), tc = teamComplete(p, d), mine = countedOn(p.id, u, d), others = whoDid(p.id, d), de = !tc && !mine && !others.length && doneEarlier(p);
+    const nOk = tg.filter((a) => teamChecked(p.id, a, d)).length;
+    const label = mine ? `${nOk}/${tg.length || '—'} lokasi${tc ? '' : ' (belum lengkap)'}`
+      : others.length ? (tc ? `Selesai oleh ${others.join(', ')}` : `Sebagian dicek oleh ${others.join(', ')} (${nOk}/${tg.length})`)
+      : de ? `Selesai ${DAYN[dow(de)]} ${dShort(de)}` : cicil(p.cat) ? 'Ditunda ke hari berikutnya' : 'Belum dihitung';
+    const cls = mine && tc ? 'success' : (de || (others.length && tc)) ? 'muted' : 'amber';
+    const rows = AREAS.map((a) => { const r = rec(p.id, a), tr = teamRec(p.id, a, d); return `<div class="row between small"><span>${areaName(a)}${tg.includes(a) ? ' *' : ''}</span><strong>${r && checked(p.id, a) ? num(r.total) + ' PCS' : tr ? '✓ oleh ' + h(tr.user) : '—'}</strong></div>`; }).join('');
+    return { k: mine ? 0 : 1, html: `<details class="panel"><summary class="row"><div class="grow"><span class="code">${h(p.id)}</span><strong>${h(p.desc)}</strong><span class="small ${cls}">${label}</span></div><strong>${mine ? num(sumFor(p.id, u, d)) + ' PCS' : (others.length && tc) || de ? '✓' : '—'}</strong></summary>
+    <div class="detail-body">${rows}<span class="muted small">* Lokasi wajib dalam tugas ini.</span></div></details>` };
+  };
+  const deferred = t.filter((p) => cicil(p.cat) && !completeRaw(p, u, d) && !countedOn(p.id, u, d) && !doneEarlier(p)).length;
+  const msg = locked() ? 'Admin dapat meminta hitung ulang.'
+    : st.partial ? `${st.partial} item belum lengkap di semua lokasi wajib. Lengkapi dulu sebelum mengirim.`
+    : st.missing ? `${st.missing} item wajib belum dihitung.`
+    : st.short ? `Target kategori cicil hari ini belum tercapai: kurang ${st.short} item.`
+    : !st.today ? 'Belum ada item yang selesai dihitung hari ini.'
+    : `Hasil dikunci setelah dikirim.${deferred ? ` ${deferred} item kategori cicil ditunda ke hari berikutnya.` : ''}`;
+  return `${head(locked() ? 'Hasil terkirim' : 'Review hasil', 'list')}<p class="muted small">${dLong(d)} · ${h(u)} · ${st.today} item dihitung hari ini · ${t.filter((p) => complete(p)).length}/${t.length} selesai (termasuk hari sebelumnya minggu ini)</p>
+  ${t.map(item).sort((a, b) => a.k - b.k).map((x) => x.html).join('')}
+  <button type="button" class="primary" data-a="submit" ${!st.ok || locked() ? 'disabled' : ''}>${locked() ? 'Hasil dikunci' : 'Kirim hasil ke admin'}</button>
+  <p class="muted small">${msg}${n ? ` ${n} data masih menunggu terkirim; urutan pengiriman dijaga otomatis.` : ''}</p>`;
+}
+function historyPage() {
+  const rows = Object.entries(S.records).map(([k, r]) => { const [d, u, id, a] = k.split('|'); return { d, u, id, a, ...r }; })
+    .filter((r) => isAdmin() || r.u === me()).sort((x, y) => y.ts - x.ts).slice(0, 100);
+  return `${head('Riwayat pengecekan', 'home', '100 hitungan terakhir (±2 minggu)')}${rows.length ? rows.map((r) => `<div class="panel row"><div class="grow"><span class="code">${h(r.id)} · ${h(r.u)}</span><strong>${h(P(r.id) ? P(r.id).desc : r.id)}</strong><span class="small muted">${dLong(r.d)} · ${areaName(r.a)}</span><span class="small muted">${r.dus} dus + ${r.pcs} eceran · ${clock(r.ts)}</span>${r.note ? `<p class="small">${h(r.note)}</p>` : ''}</div><strong>${num(r.total)} PCS</strong></div>`).join('') : '<div class="panel center muted">Belum ada penghitungan.</div>'}`;
+}
+function schedule() {
+  const d = ui.date, wk = ui.schedTab === 'week', wd = String(ui.wday), DN = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  const tabs = `<div class="chips" role="group" aria-label="Jenis jadwal"><button type="button" class="chip ${wk ? 'active' : ''}" data-a="stab" data-v="week">Mingguan (berulang)</button><button type="button" class="chip ${wk ? '' : 'active'}" data-a="stab" data-v="date">Per tanggal</button></div>`;
+  let body;
+  if (wk) {
+    body = `<p class="small muted">Satu kategori boleh dipegang beberapa checker: item yang sudah dicek satu checker tidak perlu dicek lagi oleh yang lain.</p><p class="small muted">Jadwal ini berlaku <b>setiap minggu</b>. Tanggal yang punya jadwal khusus tidak ikut berubah.</p>
+    <div class="chips" role="group" aria-label="Hari">${DN.map((n, i) => `<button type="button" class="chip ${ui.wday === i + 1 ? 'active' : ''}" data-a="wday" data-v="${i + 1}">${n}</button>`).join('')}</div>
+    ${S.users.map((u) => {
+      const cur = (S.template[wd] && S.template[wd][u]) || [];
+      return `<div class="panel stack"><strong>${h(u)}</strong><div class="chips">${cats.map((c) => {
+        const other = S.users.some((x) => x !== u && ((S.template[wd] && S.template[wd][x]) || []).includes(c));
+        return `<button type="button" class="chip ${cur.includes(c) ? 'active' : ''}" data-a="tmpl" data-u="${h(u)}" data-c="${h(c)}" ${''}>${h(c)}</button>`;
+      }).join('') || '<span class="muted small">Belum ada kategori di STOKLIVE.</span>'}</div><p class="muted small">${cur.length ? 'Setiap ' + DN[ui.wday - 1] + ': ' + h(cur.join(', ')) : 'Libur setiap ' + DN[ui.wday - 1] + '.'}</p></div>`;
+    }).join('')}`;
+  } else {
+    body = `${week()}<p class="small muted">Ubah di sini hanya untuk tanggal terpilih (jadwal khusus). Selain itu mengikuti jadwal mingguan.</p>
+    ${S.users.map((u) => {
+      const started = tasks(u, d).some((p) => AREAS.some((a) => rec(p.id, a, u, d))) || locked(u, d), cur = catsOf(u, d), ov = isOverride(u, d);
+      return `<div class="panel stack"><div class="row between"><strong>${h(u)}</strong>${ov ? '<span class="badge warn">Jadwal khusus</span>' : '<span class="badge">Ikut mingguan</span>'}</div><div class="chips">${cats.map((c) => {
+        const other = S.users.some((x) => x !== u && catsOf(x, d).includes(c));
+        return `<button type="button" class="chip ${cur.includes(c) ? 'active' : ''}" data-a="sched" data-u="${h(u)}" data-c="${h(c)}" ${started ? 'disabled' : ''}>${h(c)}</button>`;
+      }).join('') || '<span class="muted small">Belum ada kategori di STOKLIVE.</span>'}</div>
+      <p class="muted small">${started ? 'Dikunci: tugas sudah mulai dihitung.' : `${tasks(u, d).length} item dijadwalkan.`}</p>
+      ${ov && !started ? `<button type="button" class="secondary" data-a="sched-reset" data-u="${h(u)}">Kembali ke jadwal mingguan</button>` : ''}</div>`;
+    }).join('')}`;
+  }
+  return `${head('Jadwal & aturan kategori', 'home')}${tabs}${body}
+  <div class="panel stack"><strong>Aturan kategori</strong><p class="small muted"><b>Semua area</b>: checker wajib cek di semua 5 area (mis. Mechanical Seal). <b>Cicil</b>: kategori berisi banyak item; checker boleh mengirim sebagian, dan item yang sudah selesai minggu ini tidak muncul lagi di hari berikutnya (reset tiap Senin).</p>
+  ${cats.map((c) => `<div class="row between"><div class="grow"><strong>${h(c)}</strong><span class="small muted">${S.master.filter((p) => p.cat === c).length} item</span></div><span class="row"><label class="row small"><input type="checkbox" data-catcfg="${h(c)}" data-f="all" ${cfgAll(c) ? 'checked' : ''}> Semua area</label><label class="row small"><input type="checkbox" data-catcfg="${h(c)}" data-f="cicil" ${cicil(c) ? 'checked' : ''}> Cicil</label></span></div>`).join('')}</div>`;
+}
+function verify() {
+  const d = ui.date;
+  const groups = S.users.filter((u) => locked(u, d)).map((u) => ({ u, items: tasks(u, d).filter((p) => countedOn(p.id, u, d)).map((p) => ({ p, fis: teamSum(p.id, d), stk: stockOf(p.id) })) }));
+  return `${head('Verifikasi & selisih', 'home')}${week()}
+  <div class="chips"><button type="button" class="chip ${ui.report === 'all' ? 'active' : ''}" data-a="rf" data-v="all">Semua hasil</button><button type="button" class="chip ${ui.report === 'diff' ? 'active' : ''}" data-a="rf" data-v="diff">Hanya selisih</button></div>
+  ${groups.map((g) => {
+    const rows = g.items.filter((x) => ui.report === 'all' || x.fis !== x.stk);
+    return `<div class="stack"><div class="row between"><h2>${h(g.u)}</h2><button type="button" class="secondary" data-a="recheck" data-u="${h(g.u)}">Minta hitung ulang</button></div>
+    ${rows.map(({ p, fis, stk }) => { const df = fis - stk, ap = S.status.approved[`${d}|${g.u}|${p.id}`]; return `<article class="panel stack"><div><span class="code">${h(p.id)}</span><strong>${h(p.desc)}</strong></div>
+    <div class="split"><div><span class="muted small">Komputer</span><strong>${num(stk)}</strong></div><div><span class="muted small">Fisik</span><strong>${num(fis)}</strong></div><div><span class="muted small">Selisih</span><strong class="${df ? 'amber' : 'success'}">${df > 0 ? '+' : ''}${num(df)}</strong></div></div>
+    <details><summary class="small">Rincian per lokasi</summary><div class="detail-body">${AREAS.filter((a) => teamChecked(p.id, a, d)).map((a) => { const r = teamRec(p.id, a, d); return `<div class="row between small"><span>${areaName(a)} · ${h(r.user)}</span><b>${num(r.total)} PCS</b></div>`; }).join('') || '<span class="muted small">Tidak ada data.</span>'}</div></details>
+    ${ap ? '<span class="badge success">Terverifikasi</span>' : `<button type="button" class="primary" data-a="approve" data-u="${h(g.u)}" data-id="${h(p.id)}">Verifikasi hasil</button>`}</article>`; }).join('') || '<div class="panel center muted">Tidak ada selisih.</div>'}</div>`;
+  }).join('') || '<div class="panel center muted">Belum ada hasil terkirim pada tanggal ini.</div>'}
+  <p class="small muted">Fisik = total semua checker (hitungan terbaru per lokasi). Stok komputer diambil dari STOKLIVE saat ini. Permintaan hitung ulang membuka seluruh tugas checker pada tanggal terpilih.</p>`;
+}
+function profile() {
+  const n = S.outbox.length;
+  return `${head('Akun', 'home')}<div class="panel stack"><div class="row"><div class="grow"><strong>${h(me())}</strong><span class="small muted">${isAdmin() ? 'Monitoring' : 'Checker'}</span></div><span id="sync2" class="badge">${n ? n + ' menunggu kirim' : 'Semua tersinkron'}</span></div>
+  <p class="small muted">Sinkron terakhir: ${S.lastSync ? clock(S.lastSync) : 'belum pernah'}</p>${ui.err ? `<p class="small danger">Error terakhir: ${h(ui.err)}</p>` : ''}
+  <button type="button" class="secondary" data-a="syncnow">Sinkron sekarang</button><button type="button" class="secondary" data-a="reload-master">Muat ulang data barang</button>
+  ${ui.install ? '<button type="button" class="primary" data-a="install">Pasang aplikasi di layar utama</button>' : '<p class="small muted install">Untuk iPhone: Bagikan → “Tambah ke Layar Utama”. Android: menu ⋮ → “Instal aplikasi”.</p>'}
+  <p class="small muted">Versi aplikasi ${APP_VERSION}</p><button type="button" class="ghost danger" data-a="logout">Keluar</button></div>`;
+}
+function successPage() {
+  return `<div class="panel stack center"><div class="success big">✓</div><h1>Tugas selesai!</h1><p>Hasil dikirim ke admin.</p><p class="muted small">Jika sinyal lemah, data tetap aman di HP dan terkirim otomatis.</p><button type="button" class="primary" data-a="go" data-p="home">Kembali ke jadwal</button></div>`;
+}
+
+function render() {
+  const nav = $('#nav'), main = $('#main');
+  $('#who').textContent = S.auth ? `${S.auth.user} · ${isAdmin() ? 'Monitoring' : 'Checker'}` : '';
+  if (!S.auth) { main.innerHTML = loginView(); nav.hidden = true; nav.innerHTML = ''; setBadge(); return; }
+  let p = ui.page, html;
+  if (isAdmin() && ['map', 'list', 'review', 'success'].includes(p)) p = ui.page = p === 'review' ? 'verify' : 'home';
+  if (!isAdmin() && ['schedule', 'verify', 'master'].includes(p)) p = ui.page = 'home';
+  if (p === 'home') html = isAdmin() ? adminHome() : checkerHome();
+  else if (p === 'map') html = mapPage();
+  else if (p === 'list') html = catalog(false);
+  else if (p === 'master') html = catalog(true);
+  else if (p === 'review') html = review();
+  else if (p === 'history') html = historyPage();
+  else if (p === 'schedule') html = schedule();
+  else if (p === 'verify') html = verify();
+  else if (p === 'profile') html = profile();
+  else if (p === 'success') html = successPage();
+  else html = checkerHome();
+  main.innerHTML = (ui.toast ? `<div class="toast ${ui.toastErr ? 'err' : ''}" role="status">${h(ui.toast)}</div>` : '') + html;
+  const menus = isAdmin() ? [['home', '⌂', 'Monitor'], ['schedule', '▦', 'Jadwal'], ['verify', '✓', 'Verifikasi'], ['master', '□', 'Master'], ['profile', '☰', 'Akun']]
+    : [['home', '▦', 'Jadwal'], ['map', '⌂', 'Gudang'], ['history', '◷', 'Riwayat'], ['profile', '☰', 'Akun']];
+  nav.hidden = false;
+  nav.innerHTML = menus.map(([k, i, l]) => `<button type="button" class="nav-btn ${p === k ? 'active' : ''}" data-a="go" data-p="${k}" ${p === k ? 'aria-current="page"' : ''}><span aria-hidden="true">${i}</span><span>${l}</span></button>`).join('');
+  setBadge();
+}
+function go(page) { ui.page = page; ui.toast = ''; ui.q = ''; ui.limit = 40; render(); window.scrollTo(0, 0); }
+function toast(msg, err) {
+  ui.toast = msg; ui.toastErr = !!err; render();
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { ui.toast = ''; const el = $('.toast'); if (el) el.remove(); }, 3500);
+}
+
+/* =================== Modal =================== */
+const dlg = () => $('#modal');
+function areaPicker(p, tg) {
+  return `<div class="warehouse picker">${[3, 2, 1].map((f) => `<div class="floor"><span class="small muted">LT</span><strong>${f}</strong></div>${[7, 8].map((n) => {
+    const a = `${f}-${n}`, off = a === '2-7', on = ui.area === a, done = checked(p.id, a), req = tg.includes(a), r = rec(p.id, a), dr = ui.drafts[a], pend = !!(dr && dr.dirty && dr.valid);
+    const tr = teamRec(p.id, a), other = !!tr && tr.user !== me() && !done;
+    const sub = off ? 'Bukan gudang' : other ? `oleh ${tr.user}` : pend ? `${num(dr.total)} PCS (baru)` : done ? `${num(r.total)} PCS` : on ? 'Dipilih' : 'Belum';
+    return `<button type="button" class="room ${off || other ? 'off' : on ? 'on' : ''} ${req && !off && !other ? 'req' : ''}" data-a="count-area" data-area="${a}" ${off || other ? 'disabled' : ''} aria-pressed="${on}" aria-label="${areaName(a)}"><strong>${off ? '▧' : done || pend || other ? '✓' : '□'}</strong><span>No. ${n}${req && !off ? ' *' : ''}</span><small>${sub}</small></button>`;
+  }).join('')}`).join('')}<span></span><div class="room-bottom">No. 7</div><div class="room-bottom">No. 8</div></div>`;
+}
+function modalHTML() {
+  const p = P(ui.id);
+  if (ui.modal === 'logout') return `<div class="modal-head"><h2>Keluar?</h2><button type="button" class="icon-btn" data-a="close-modal" aria-label="Tutup">×</button></div><p>${S.outbox.length} data belum terkirim akan <b>hilang</b> bila keluar sekarang. Sambungkan internet dan sinkron dulu.</p><button type="button" class="primary" data-a="confirm-logout">Tetap keluar</button><button type="button" class="secondary" data-a="close-modal">Batal</button>`;
+  if (ui.modal === 'mapping') {
+    const ok = canMap(p.id);
+    return `<div class="modal-head"><h2>${ok ? 'Edit' : 'Lihat'} lokasi barang</h2><button type="button" class="icon-btn" data-a="close-modal" aria-label="Tutup">×</button></div>
+    <div class="panel stack"><span class="code">${h(p.id)}</span><strong>${h(p.desc)}</strong></div><p class="small muted">Pilih semua lokasi penyimpanan. Kotak kuning menunjukkan lokasi barang.</p>${warehouse(true)}<span class="small muted">${ui.mapDraft.length} lokasi dipilih</span>
+    <button type="button" class="primary" data-a="save-map" ${!ok || !ui.mapDraft.length ? 'disabled' : ''}>Simpan lokasi</button><p class="small muted">Mengubah lokasi tidak menghapus hasil hitung sebelumnya.</p>`;
+  }
+  const c = ui.count, lock = locked(), tg = required(p);
+  return `<div class="modal-head"><h2>Hitung stok</h2><button type="button" class="icon-btn" data-a="close-modal" aria-label="Tutup">×</button></div>
+  <div class="product-row">${p.img ? `<img class="thumb" alt="" src="${h(thumb(p.img))}">` : ''}<div class="grow"><span class="code">${h(p.id)}</span><strong class="desc">${h(p.desc)}</strong></div>${mini(p.id, false)}</div>
+  <div class="stack"><span class="small muted">Lokasi penghitungan: tap denah (* = wajib)</span><div id="picker-wrap">${areaPicker(p, tg)}</div></div>
+  ${!locs(p.id).includes(ui.area) && !cfgAll(p.cat) ? '<p class="small amber">Jika jumlah positif, area ini ditambahkan ke lokasi barang.</p>' : ''}
+  <label for="count-dus"><b>Jumlah dus</b></label><div class="stepper"><button type="button" data-a="step" data-f="dus" data-s="-1" aria-label="Kurangi dus" ${lock ? 'disabled' : ''}>−</button><input id="count-dus" data-count="dus" type="text" inputmode="numeric" pattern="[0-9]*" value="${h(c.dus)}" placeholder="0" ${lock ? 'disabled' : ''}><button type="button" data-a="step" data-f="dus" data-s="1" aria-label="Tambah dus" ${lock ? 'disabled' : ''}>+</button></div>
+  <div class="dus-line"><strong id="dus-formula"></strong></div><hr>
+  <label for="count-pcs"><b>Jumlah eceran</b></label><div class="stepper"><button type="button" data-a="step" data-f="pcs" data-s="-1" aria-label="Kurangi eceran" ${lock ? 'disabled' : ''}>−</button><input id="count-pcs" data-count="pcs" type="text" inputmode="numeric" pattern="[0-9]*" value="${h(c.pcs)}" placeholder="0" ${lock ? 'disabled' : ''}><button type="button" data-a="step" data-f="pcs" data-s="1" aria-label="Tambah eceran" ${lock ? 'disabled' : ''}>+</button></div>
+  <div class="total-block"><label for="count-total"><b>Total fisik</b></label><div class="total-line"><input id="count-total" data-count="total" type="text" inputmode="numeric" pattern="[0-9]*" value="${h(c.total)}" placeholder="0" ${lock ? 'disabled' : ''}><b>PCS</b><button type="button" class="icon-btn" data-a="calculator" aria-label="Kalkulator" ${lock ? 'disabled' : ''}>▦</button></div><span class="small muted" id="count-formula"></span></div>
+  <p class="small center" id="count-grand"></p>
+  <label class="sr-only" for="count-note">Catatan</label><input id="count-note" value="${h(c.note)}" placeholder="Catatan posisi / kondisi (opsional)" maxlength="500" ${lock ? 'disabled' : ''}>
+  <p class="small danger" id="count-error" role="alert"></p><button type="button" class="primary" data-a="save-count" id="save-count" disabled>${lock ? 'Hasil sudah dikunci' : 'Simpan'}</button><p class="muted small">Isi 0 bila stok kosong. Kolom kosong = belum dihitung.</p>`;
+}
+function showModal(type) {
+  ui.modal = type;
+  const keep = dlg().scrollTop;
+  $('#modal-body').innerHTML = modalHTML();
+  if (dlg().open) dlg().scrollTop = keep;
+  if (!dlg().open) dlg().showModal();
+  if (type === 'count') updateCount();
+}
+function closeModal() {
+  ui.modal = null; dlg().close(); render();
+}
+const cdlg = () => $('#calc-modal');
+function calcHTML() {
+  return `<div class="modal-head"><h2>Kalkulator</h2><button type="button" class="icon-btn" data-a="close-calc" aria-label="Tutup kalkulator">×</button></div>
+  <input id="calc-expression" type="text" inputmode="decimal" value="${h(ui.calc)}" maxlength="120" placeholder="3 × 20 + 4" autocomplete="off" aria-label="Perhitungan total fisik"><div class="calc-result" id="calc-result" aria-live="polite">—</div>
+  <div class="calc-grid">${['C', '(', ')', '⌫', '7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+'].map((k) => `<button type="button" class="${k === '=' ? 'primary' : ''}" data-a="calc-key" data-k="${k}">${k}</button>`).join('')}</div><button type="button" class="primary" data-a="use-calc" id="use-calc" disabled>Gunakan hasil</button>`;
+}
+function showCalc() { $('#calc-body').innerHTML = calcHTML(); if (!cdlg().open) cdlg().showModal(); updateCalc(); }
+function closeCalc() { if (cdlg().open) cdlg().close(); }
+function freshDraft(id, area) {
+  const r = rec(id, area);
+  return r ? { dus: String(r.dus), pcs: String(r.pcs), total: String(r.total), note: r.note || '', source: 'parts', valid: true, dirty: !checked(id, area), error: '' }
+    : { dus: '', pcs: '', total: '', note: '', source: 'parts', valid: false, dirty: false, error: '' };
+}
+function loadCount(id) { ui.drafts = {}; ui.count = ui.drafts[ui.area] = freshDraft(id, ui.area); }
+function openCount(id) {
+  const p = P(id);
+  if (!p || isAdmin() || !tasks().some((x) => x.id === id)) return;
+  if (teamComplete(p) && !countedOn(id)) { toast(`${id} sudah dicek oleh ${whoDid(id).join(', ') || 'checker lain'}. Tidak perlu dicek lagi.`); return; }
+  if (teamChecked(id, ui.area) && !checked(id, ui.area)) { const free = AREAS.find((a) => a !== '2-7' && !teamChecked(id, a)); if (free) ui.area = free; }
+  ui.id = id; ui.drafts = {}; loadCount(id); showModal('count');
+}
+function openMapping(id, next) {
+  if (!P(id)) return;
+  ui.id = id; ui.mapDraft = [...locs(id)]; ui.mapNext = next || null; showModal('mapping');
+}
+function countInput(field, value, force) {
+  if (locked() || ui.modal !== 'count') return;
+  const p = P(ui.id), c = ui.count; let ch;
+  if (field === 'total') { ch = logic.fromTotal(value, p.pack); c.source = 'total'; }
+  else { c[field] = value; ch = logic.fromParts(c.dus, c.pcs, p.pack); c.source = 'parts'; }
+  Object.assign(c, ch); c.dirty = true;
+  updateCount(force ? undefined : field); // tombol +/- harus ikut menulis ulang kolom yang diubah
+}
+function updateCount(typing) {
+  const c = ui.count, p = P(ui.id);
+  ['dus', 'pcs', 'total'].forEach((k) => { const el = $('#count-' + k); if (el && k !== typing) el.value = c[k]; });
+  const v = c.source === 'total' ? logic.fromTotal(c.total, p.pack) : logic.fromParts(c.dus, c.pcs, p.pack);
+  c.valid = v.valid; c.error = v.error;
+  $('#count-error').textContent = v.error;
+  const dn = logic.parse(c.dus), dusN = Number.isFinite(dn) && dn !== null ? dn : 0;
+  $('#dus-formula').textContent = `${num(dusN)} dus × ${p.pack} pcs = ${num(dusN * p.pack)} pcs`;
+  $('#count-formula').textContent = v.valid ? `${c.dus || 0} dus × ${p.pack} + ${c.pcs || 0} eceran = ${num(c.total)} PCS` : 'Masukkan hasil hitung.';
+  const ds = Object.values(ui.drafts), ready = ds.filter((x) => x.dirty && x.valid);
+  $('#save-count').disabled = locked() || !ready.length || ds.some((x) => x.dirty && x.error);
+  $('#save-count').textContent = locked() ? 'Hasil sudah dikunci' : ready.length > 1 ? `Simpan ${ready.length} lokasi` : 'Simpan';
+  let sum = 0, n = 0;
+  AREAS.forEach((a) => { const dr = ui.drafts[a]; if (dr && dr.dirty && dr.valid) { sum += Number(dr.total); n++; } else if (checked(p.id, a)) { sum += rec(p.id, a).total; n++; } });
+  $('#count-grand').innerHTML = n ? `${whoDid(p.id).length ? 'Total yang Anda hitung' : 'Total semua lokasi'}: <b>${num(sum)} PCS</b> (${n} lokasi)` : '';
+  $('#picker-wrap').innerHTML = areaPicker(p, required(p));
+}
+function saveCount() {
+  if (locked() || ui.modal !== 'count') return;
+  const p = P(ui.id);
+  if (!p || !tasks().some((x) => x.id === p.id)) return;
+  const list = AREAS.filter((a) => ui.drafts[a] && ui.drafts[a].dirty && ui.drafts[a].valid);
+  if (!list.length || Object.values(ui.drafts).some((x) => x.dirty && x.error)) return;
+  let sum = 0, done = 0;
+  list.forEach((area) => {
+    const c = ui.drafts[area], v = c.source === 'total' ? logic.fromTotal(c.total, p.pack) : logic.fromParts(c.dus, c.pcs, p.pack);
+    if (!v.valid) return;
+    const total = Number(v.total); sum += total; done++;
+    // Simpan lokal + antre kirim; UI langsung lanjut tanpa menunggu server.
+    enqueue({ type: 'count', date: ui.date, user: me(), item: p.id, area, dus: Number(v.dus || 0), pcs: Number(v.pcs || 0), total, note: c.note || '' });
+    if (total > 0 && !locs(p.id).includes(area) && !cfgAll(p.cat)) enqueue({ type: 'map', date: ui.date, user: me(), item: p.id, areas: [...locs(p.id), area] });
+  });
+  ui.modal = null; dlg().close();
+  toast(done > 1 ? `${p.id} · ${done} lokasi disimpan, total ${num(sum)} PCS.` : `${p.id} · ${num(sum)} PCS disimpan di ${areaName(list[0])}.`);
+}
+function saveMap() {
+  if (!canMap(ui.id) || !ui.mapDraft.length) return;
+  enqueue({ type: 'map', date: ui.date, user: me(), item: ui.id, areas: [...new Set(ui.mapDraft)] });
+  const next = ui.mapNext, id = ui.id;
+  ui.modal = null; dlg().close();
+  if (next === 'count') openCount(id); else toast('Lokasi barang diperbarui.');
+}
+function updateCalc() {
+  const n = logic.calc(ui.calc), ok = Number.isSafeInteger(n) && n >= 0;
+  $('#calc-expression').value = ui.calc;
+  $('#calc-result').textContent = Number.isFinite(n) ? '= ' + num(n) : ui.calc ? 'Ekspresi belum lengkap' : '0';
+  $('#use-calc').disabled = !ok;
+}
+function calcKey(k) {
+  if (k === 'C') { ui.calc = ''; ui.calcFresh = false; }
+  else if (k === '⌫') { ui.calc = ui.calc.slice(0, -1); ui.calcFresh = false; }
+  else if (k === '=') { const n = logic.calc(ui.calc); if (Number.isFinite(n)) { ui.calc = String(n); ui.calcFresh = true; } }
+  else { const op = ['+', '−', '×', '÷'].includes(k); if (ui.calcFresh && !op) ui.calc = ''; ui.calcFresh = false; if (ui.calc.length < 120) ui.calc += k; }
+  updateCalc();
+}
+
+/* =================== Aksi =================== */
+function onClick(ev) {
+  const b = ev.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  const a = b.dataset.a, d = b.dataset;
+  const od = [...document.querySelectorAll('dialog[open]')];
+  if (od.length && !od.some((x) => x.contains(b))) return;
+  switch (a) {
+    case 'go': go(d.p); break;
+    case 'day': ui.date = d.d; ui.toast = ''; render(); break;
+    case 'wk': ui.date = addDays(ui.date, Number(d.n)); render(); break;
+    case 'start': ui.mode = d.m; ui.filter = 'all'; ui.all = false; go(ui.mode === 'item' ? 'list' : 'map'); break;
+    case 'unknown': ui.mode = 'item'; ui.filter = 'unknown'; go('list'); break;
+    case 'change-area': go(ui.mode === 'location' ? 'map' : 'map'); break;
+    case 'pick-area': if (AREAS.includes(d.area) && !isAdmin()) { ui.area = d.area; ui.mode = 'location'; ui.filter = 'all'; go('list'); } break;
+    case 'filter': ui.filter = d.v; ui.limit = 40; render(); break;
+    case 'more': ui.limit += 40; $('#list').innerHTML = listHTML(ui.page === 'master'); break;
+    case 'open-item': { const p = P(d.id); if (p && !locked() && !locs(p.id).length && !cfgAll(p.cat)) openMapping(p.id, 'count'); else openCount(d.id); break; }
+    case 'mapping': openMapping(d.id); break;
+    case 'toggle-map': if (canMap(ui.id) && AREAS.includes(d.area)) { ui.mapDraft = ui.mapDraft.includes(d.area) ? ui.mapDraft.filter((x) => x !== d.area) : [...ui.mapDraft, d.area]; showModal('mapping'); } break;
+    case 'save-map': saveMap(); break;
+    case 'close-modal': closeModal(); break;
+    case 'count-area': if (AREAS.includes(d.area)) { ui.area = d.area; ui.count = ui.drafts[ui.area] || (ui.drafts[ui.area] = freshDraft(ui.id, ui.area)); showModal('count'); } break;
+    case 'step': { if (locked() || !['dus', 'pcs'].includes(d.f)) break; const cur = logic.parse(ui.count[d.f]); countInput(d.f, String(Math.max(0, (Number.isFinite(cur) ? cur : 0) + Number(d.s))), true); break; }
+    case 'save-count': saveCount(); break;
+    case 'calculator': ui.calc = ui.count.total || ''; ui.calcFresh = true; showCalc(); break;
+    case 'calc-key': calcKey(d.k); break;
+    case 'close-calc': closeCalc(); break;
+    case 'use-calc': { const n = logic.calc(ui.calc); if (Number.isSafeInteger(n) && n >= 0 && !locked()) { Object.assign(ui.count, logic.fromTotal(String(n), P(ui.id).pack), { source: 'total', dirty: true }); closeCalc(); showModal('count'); } break; }
+    case 'submit': {
+      const t = tasks();
+      if (isAdmin() || locked() || !submitState().ok) break;
+      enqueue({ type: 'submit', date: ui.date, user: me() }); go('success'); break;
+    }
+    case 'approve': if (isAdmin()) { enqueue({ type: 'approve', date: ui.date, user: d.u, item: d.id }); render(); } break;
+    case 'recheck': if (isAdmin()) { enqueue({ type: 'recheck', date: ui.date, user: d.u }); toast(`Tugas ${d.u} dibuka kembali untuk hitung ulang.`); } break;
+    case 'rf': ui.report = d.v; render(); break;
+    case 'sendreport': if (isAdmin()) { enqueue({ type: 'sendreport', date: ui.date }); toast('Permintaan kirim laporan dikirim. Hasilnya muncul di panel laporan.'); } break;
+    case 'stab': ui.schedTab = d.v; render(); break;
+    case 'wday': ui.wday = Number(d.v); render(); break;
+    case 'tmpl': {
+      if (!isAdmin()) break;
+      const wd = String(ui.wday), cur = (S.template[wd] && S.template[wd][d.u]) || [], next = cur.includes(d.c) ? cur.filter((x) => x !== d.c) : [...cur, d.c];
+      enqueue({ type: 'tmpl', dow: wd, user: d.u, cats: next }); render(); break;
+    }
+    case 'sched-reset': if (isAdmin()) { enqueue({ type: 'schedreset', date: ui.date, user: d.u }); render(); } break;
+    case 'sched': {
+      if (!isAdmin()) break;
+      const cur = catsOf(d.u), next = cur.includes(d.c) ? cur.filter((x) => x !== d.c) : [...cur, d.c];
+      enqueue({ type: 'sched', date: ui.date, user: d.u, cats: next }); render(); break;
+    }
+    case 'copy-sched': {
+      if (!isAdmin()) break;
+      const prev = addDays(ui.date, -1);
+      S.users.forEach((u) => { const c = (S.jadwal[prev] && S.jadwal[prev][u]) || []; const started = tasks(u, ui.date).some((p) => AREAS.some((x) => rec(p.id, x, u, ui.date))) || locked(u, ui.date); if (!started) enqueue({ type: 'sched', date: ui.date, user: u, cats: c }); });
+      toast('Jadwal disalin.'); break;
+    }
+    case 'syncnow': cycle(); toast('Sinkronisasi dimulai.'); break;
+    case 'reload-master': loadMaster(); toast('Memuat ulang data barang…'); break;
+    case 'install': if (ui.install) { ui.install.prompt(); ui.install = null; render(); } break;
+    case 'logout': if (S.outbox.length) showModal('logout'); else logout(); break;
+    case 'confirm-logout': ui.modal = null; dlg().close(); logout(); break;
+  }
+}
+function logout() {
+  S = blank(); rebuild(); ui.page = 'home'; ui.bad = false; persist(true); render();
+}
+function onInput(ev) {
+  const t = ev.target;
+  if (t.id === 'search') { ui.q = t.value; ui.limit = 40; $('#list').innerHTML = listHTML(ui.page === 'master'); }
+  else if (t.dataset.count) countInput(t.dataset.count, t.value);
+  else if (t.id === 'count-note' && !locked()) { ui.count.note = t.value; ui.count.dirty = true; updateCount(); }
+  else if (t.id === 'calc-expression') { ui.calc = t.value; ui.calcFresh = false; const n = logic.calc(ui.calc); $('#calc-result').textContent = Number.isFinite(n) ? '= ' + num(n) : 'Ekspresi belum lengkap'; $('#use-calc').disabled = !Number.isSafeInteger(n) || n < 0; }
+}
+function onChange(ev) {
+  const t = ev.target;
+  if (t.id === 'all-areas') { ui.all = t.checked; render(); }
+  else if (t.dataset.catcfg !== undefined && isAdmin()) {
+    const c = t.dataset.catcfg;
+    enqueue({ type: 'catcfg', date: ui.date, cat: c, all: t.dataset.f === 'all' ? t.checked : cfgAll(c), cicil: t.dataset.f === 'cicil' ? t.checked : cicil(c) });
+  }
+}
+async function onSubmit(ev) {
+  if (ev.target.id !== 'login') return;
+  ev.preventDefault();
+  const user = $('#lg-user').value.trim(), pin = $('#lg-pin').value.trim(), btn = $('#lg-btn'), err = $('#lg-err');
+  err.textContent = ''; btn.disabled = true; btn.textContent = 'Memeriksa…';
+  try {
+    const r = await api({ action: 'login', user, pin }, 30000);
+    if (!r.ok) throw new Error(r.error === 'auth' ? 'Nama atau PIN salah.' : r.error);
+    S = blank(); S.auth = { user: r.user.nama, pin, role: r.user.role };
+    btn.textContent = 'Mengambil data…';
+    const m = await api({ action: 'master', user: S.auth.user, pin }, 60000);
+    if (!m.ok) throw new Error(m.error || 'Gagal mengambil data barang');
+    S.master = m.items; rebuild();
+    const st = await api({ action: 'state', user: S.auth.user, pin }, 60000);
+    if (!st.ok) throw new Error('Server: ' + (st.error || 'gagal memuat jadwal dan checker'));
+    mergeState(st.state);
+    S.lastSync = Date.now(); ui.page = 'home'; ui.date = today(); ui.bad = false;
+    persist(true); render();
+  } catch (e) {
+    S = blank();
+    err.textContent = /Failed to fetch|abort|NetworkError/i.test(String(e.message)) ? 'Tidak dapat terhubung. Periksa internet.' : String(e.message);
+    btn.disabled = false; btn.textContent = 'Masuk';
+  }
+}
+
+/* =================== Start =================== */
+async function boot() {
+  try { const saved = await store.load(); if (saved && saved.v === 1 && saved.s) S = { ...blank(), ...saved.s }; } catch (e) { /* memori saja */ }
+  store.probe().then(setBadge);
+  rebuild(); ui.date = today(); render();
+  document.addEventListener('click', onClick);
+  document.addEventListener('input', onInput);
+  document.addEventListener('change', onChange);
+  document.addEventListener('submit', onSubmit);
+  document.addEventListener('error', (e) => { if (e.target && e.target.tagName === 'IMG') e.target.style.display = 'none'; }, true);
+  dlg().addEventListener('cancel', (e) => { e.preventDefault(); closeModal(); });
+  cdlg().addEventListener('cancel', (e) => { e.preventDefault(); closeCalc(); });
+  window.addEventListener('online', () => { setBadge(); cycle(); });
+  window.addEventListener('offline', setBadge);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(true); else { ui.date === today() || (ui.date = ui.date); cycle(); } });
+  window.addEventListener('pagehide', () => persist(true));
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ui.install = e; });
+  setInterval(() => { if (!document.hidden && S.auth && Date.now() - S.lastSync > (isAdmin() ? 14000 : 55000)) cycle(); }, 5000);
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (S.auth) { if (!S.master.length) loadMaster(); cycle(); }
+}
+boot();
+</script>
+</body>
+</html>
